@@ -1,135 +1,206 @@
-## Week 1: Project Setup and Environment Configuration
+# QR Secure
+### A Web-Based Intelligent QR Code Scanner with Real-Time Phishing Detection and Safe Link Verification
 
-**Reporting Period:** 21 December 2026 – 27 December 2026
+QR Secure is a web-based cybersecurity application designed to help users identify potentially malicious or suspicious URLs embedded in QR codes before navigating to them.
 
-### 1. Weekly Objective
+The application follows a **Scan → Decode → Analyse → Review → Decide** workflow, allowing users to inspect a QR code's destination and assess its potential risk before opening the link.
 
-The main objective of Week 1 was to establish the development environment, install the required software and dependencies, prepare the project repository and understand the initial technical requirements for QR Secure.
+## 1. Project Overview
 
-### 2. Project Introduction
+QR codes are widely used for payments, websites, authentication, advertisements, and information sharing. However, attackers can misuse them to distribute phishing links and redirect users to fraudulent websites.
 
-QR Secure is a web-based QR code scanner designed to identify potentially malicious and phishing-related URLs before users open them.
+QR Secure aims to reduce this risk by providing a security-checking layer between QR code scanning and website navigation.
 
-The initial phase focused on understanding the project requirements, identifying the required technologies and preparing the development environment.
+**Project objective:** Build an accessible, responsive QR scanning application that analyses decoded URLs and provides understandable risk assessments before users decide whether to proceed.
 
-### 3. Software and Tools Setup
+## 2. Key Objectives
 
-The following development tools and technologies were selected and configured:
+- Decode QR codes using a device camera or uploaded image.
+- Extract and inspect the destination URL before navigation.
+- Identify suspicious URL patterns and possible brand impersonation.
+- Integrate threat-intelligence checks where available.
+- Classify results into three risk categories.
+- Provide clear explanations for security findings.
+- Maintain privacy-conscious QR decoding and scan-history handling.
+- Prevent automatic navigation to decoded destinations.
 
-| Tool / Technology | Purpose |
+## 3. Application Workflow
+
+1. **Scan:** Scan a QR code using the device camera or upload an image.
+2. **Decode:** Extract the QR code content locally in the browser.
+3. **Preview:** Display the decoded content and destination before analysis.
+4. **Analyse:** Submit the URL for security assessment.
+5. **Review:** Display the risk classification, score, and relevant findings.
+6. **Decide:** Let the user make an informed navigation decision according to the risk level.
+
+## 4. Risk Classification
+
+| Classification | Meaning | Application behaviour |
+|---|---|---|
+| Low Risk | No known threats or strong warning signs were detected. | Explicit user confirmation required before opening. |
+| Suspicious | Warning signs or uncertain security findings are present. | Display a warning and require acknowledgement. |
+| Malicious | Strong evidence of a malicious destination is detected. | Block navigation through the normal application flow. |
+
+**Important:** HTTPS alone does not establish that a website is legitimate. A low-risk result is an assessment, not a guarantee of safety.
+
+## 5. Technology Stack
+
+| Component | Technology |
 |---|---|
-| Visual Studio Code | Code editor and development environment |
-| Python 3.12 | Backend development |
-| Node.js and npm | Frontend development and package management |
-| Git | Version control |
-| GitHub | Source-code management |
-| Homebrew | macOS package management |
-| FastAPI | Backend framework |
-| React and Vite | Frontend development |
-| SQLite | Database |
-| Pytest | Backend testing |
+| Frontend | React, Vite, TypeScript |
+| Styling | Tailwind CSS v4 |
+| Icons | Lucide React |
+| QR decoding | Browser-side QR decoding libraries |
+| Backend | Python, FastAPI |
+| Data validation | Pydantic |
+| Security analysis | Independent Python security engine |
+| HTTP requests | HTTPX |
+| Domain processing | tldextract |
+| Fuzzy matching | RapidFuzz |
+| Database | SQLite |
+| Testing | Pytest |
+| Version control | Git and GitHub |
 
-### 4. Development Environment Configuration
+The project uses a separate Python security engine to keep security-analysis logic independent of the FastAPI application layer.
 
-The initial environment setup included:
-
-- Checked the development environment on macOS.
-- Installed and configured the required development tools.
-- Prepared the Python virtual environment for backend dependencies.
-- Configured the Node.js and npm environment for frontend development.
-- Prepared separate frontend and backend project directories.
-- Installed the initial project dependencies.
-- Configured Git for version control.
-- Connected the local project workflow with the GitHub repository.
-
-### 5. Initial Project Structure
-
-The project repository was organised into separate frontend, backend and documentation sections.
+## 6. System Architecture
 
 ```text
-qr-secure/
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   └── package.json
-│
-├── backend/
-│   ├── app/
-│   ├── engine/
-│   ├── tests/
-│   └── requirements.txt
-│
-├── docs/
-│   └── results/
-│
-├── .gitignore
-└── README.md
+User
+  |
+  v
+React Web Application
+  |
+  +---- Camera Scanner
+  |
+  +---- QR Image Upload
+  |
+  v
+Browser-side QR Decoding
+  |
+  v
+Decoded Content / URL Preview
+  |
+  v
+FastAPI Backend
+  |
+  v
+Independent Security Engine
+  |
+  +---- URL Parsing and Normalisation
+  +---- Domain and URL Heuristics
+  +---- Brand Impersonation Checks
+  +---- TLS Checks
+  +---- Threat Intelligence
+  |
+  v
+Risk Assessment
+  |
+  v
+Result Display and User Decision
+  |
+  v
+SQLite Scan History
 ```
 
-This structure separates the user interface, backend API, security-analysis logic, testing and project documentation.
+## 7. Privacy and Security Principles
 
-### 6. Technology and Architecture Study
+- QR images are decoded locally in the browser.
+- The backend receives the extracted URL for analysis rather than the camera image.
+- Decoded URLs are not opened automatically.
+- Risk assessments are presented before navigation.
+- Malicious destinations remain blocked through the normal application flow.
+- Unknown or unavailable security checks must not be represented as successful checks.
+- Sensitive configuration values should be stored in environment variables.
+- Scan-history handling should remain privacy-conscious.
 
-Initial research and planning were carried out to understand:
+## 8. User Interface Improvement Plan
 
-- QR code scanning and decoding.
-- Browser-based camera access.
-- Frontend and backend communication.
-- URL validation and phishing detection concepts.
-- Risk-based classification of URLs.
-- Database requirements for scan history.
-- Privacy considerations during QR scanning.
+The next development phase focuses on a professional, light-themed, mobile-first scanner experience.
 
-The proposed architecture uses a React frontend, FastAPI backend and a separate Python security engine.
+### Design direction
 
-### 7. Initial Validation and Testing
-
-Basic environment and project setup checks were carried out.
-
-| Validation | Purpose |
+| UI Element | Design Colour |
 |---|---|
-| Python version check | Confirm Python installation |
-| Node.js version check | Confirm Node.js installation |
-| npm version check | Confirm package manager availability |
-| Virtual environment check | Verify backend environment setup |
-| Dependency installation | Check required packages |
-| Frontend dependency check | Verify frontend package setup |
-| Git status check | Verify repository tracking |
-| Project structure check | Confirm directory organisation |
+| Main background | `#F8FAFC` |
+| Cards | `#FFFFFF` |
+| Primary text | `#172033` |
+| Secondary text | `#64748B` |
+| Brand green | `#16A36A` |
+| Low-risk status | `#15803D` |
+| Suspicious status | `#D97706` |
+| Malicious status | `#DC2626` |
+| Borders | `#E2E8F0` |
 
-### 8. Challenges and Observations
+### Planned improvements
 
-| Area | Observation / Action |
+- Scanner-focused homepage with clear scan and upload actions.
+- Improved camera preview and scanning controls.
+- Clear decoded-content preview before verification.
+- Better visual distinction between risk classifications.
+- Improved security-check explanations and unavailable-check states.
+- Responsive history page and simplified navigation.
+- Consistent light theme and accessible layouts across devices.
+
+These improvements will be documented as completed only after implementation and validation.
+
+## 9. Testing and Evaluation
+
+The application will be validated through:
+
+- Backend unit and integration tests.
+- Frontend production-build checks.
+- QR decoding tests using different images and conditions.
+- Safe, suspicious, and malicious URL test cases.
+- Camera permission and image-upload tests.
+- Mobile and desktop compatibility checks.
+- Navigation-safety and privacy checks.
+- Detection evaluation using labelled test data.
+
+Evaluation results, including precision, recall, false-positive rate, false-negative rate, and decoding success, will be documented after final validation.
+
+## 10. Project Development Status
+
+The project is being developed in stages.
+
+| Area | Status |
 |---|---|
-| Development environment | Configured the required tools for macOS. |
-| Python dependencies | Prepared an isolated virtual environment. |
-| Frontend setup | Prepared the React and Vite development environment. |
-| Project organisation | Separated frontend, backend and documentation. |
-| Version control | Prepared Git and GitHub workflows. |
+| Initial development environment | Prepared |
+| Frontend and backend architecture | Established |
+| QR scanning and decoding workflow | Under development and validation |
+| Security analysis | Under development and validation |
+| Light-theme UI upgrade | Planned / in progress |
+| Cross-device validation | Pending final validation |
+| Final deployment and documentation | Pending |
 
-### 9. Week 1 Deliverables
+## 11. Weekly Progress Reports
 
-- Initial development environment setup.
-- Required software and tool installation.
-- Python virtual environment preparation.
-- Frontend and backend dependency setup.
-- Initial repository folder organisation.
-- Technology stack identification.
-- Preliminary system architecture planning.
-- Initial environment validation.
+| Week | Reporting Period | Report |
+|---|---|---|
+| Week 1 | 21–27 December 2026 | [Week 1 – Project Setup and Environment Configuration](weekly%20report/week1-report.md) |
+| Week 2 | 28 December 2026 – 3 January 2027 | To be added |
+| Week 3 | 4–10 January 2027 | To be added |
+| Week 4 | 11–17 January 2027 | To be added |
 
-### 10. Plan for Week 2
+## 12. Future Scope
 
-- Begin and extend frontend implementation.
-- Develop the browser-based QR scanning interface.
-- Integrate QR code decoding.
-- Implement QR image upload.
-- Begin backend API development.
-- Establish communication between the frontend and backend.
-- Perform initial functional testing.
+Potential future extensions include:
 
-### 11. Conclusion
+- Native Android application using CameraX and ML Kit.
+- Offline QR decoding and additional local checks.
+- Integration with additional threat-intelligence sources.
+- Improved evaluation using larger labelled datasets.
+- Additional accessibility and usability improvements.
 
-Week 1 focused on preparing the development environment and establishing the technical foundation for QR Secure. The required development tools, programming environments and project structure were prepared to support the upcoming implementation phases.
+These are future possibilities and are not represented as completed functionality.
 
-**Weekly Status:** Initial Setup and Environment Preparation – Completed / Development Ready.
+## 13. Project Disclaimer
+
+QR Secure provides risk assessments to help users make more informed decisions when scanning QR codes. Detection results are indicative and cannot guarantee that a website is safe or that every phishing attempt will be identified.
+
+**QR Secure – Scan QR codes. Check links. Decide safely.**
+
+
+## Author
+
+Surya Koundinya C, batch G41-AIML

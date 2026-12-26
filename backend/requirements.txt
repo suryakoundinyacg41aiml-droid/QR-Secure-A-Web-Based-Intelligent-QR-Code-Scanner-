@@ -1,0 +1,9 @@
+certifi==2026.11.20
+fastapi==0.168.1
+httpx==0.29.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+RapidFuzz==3.14.7
+slowapi==0.1.10
+tldextract==5.4.0
+uvicorn==0.57.0
