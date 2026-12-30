@@ -1,164 +1,197 @@
-# Week 2: Frontend QR Scanning, Backend API Development and Initial Integration
+# Week 2: Application Integration, Functional Testing and Performance Evaluation
 
 **Reporting Period:** 28 December 2026 – 3 January 2027
 
 ### 1. Weekly Objective
 
-The main objective of Week 2 was to begin the implementation of QR Secure by developing the browser-based QR scanning interface, integrating QR code decoding and image upload functionality, developing the backend API and establishing communication between the frontend and backend.
+The main objective of Week 2 was to validate the QR Secure application, verify frontend and backend functionality, assess the URL analysis engine using an evaluation dataset, and test QR decoding robustness under different image conditions.
 
-### 2. Project Development Overview
+### 2. Project Overview
 
 QR Secure is a web-based QR code scanner designed to identify potentially malicious and phishing-related URLs before users open them.
 
-Building on the environment and architecture preparation completed in Week 1, development activities during Week 2 focused on implementing the main scanning workflow:
+Building on the project foundation established during Week 1, the application was reviewed and validated through its primary workflow:
 
 **Scan → Decode → Extract URL → Analyse → Display Result**
 
-The application was organised into frontend, backend API and security-analysis engine components.
+The application consists of a React frontend, FastAPI backend and a separate security-analysis engine.
 
-### 3. Frontend Development
+### 3. Frontend Production Build Validation
 
-The frontend was developed using React, TypeScript and Vite.
+The frontend production build was executed using Vite.
 
-The implementation included:
+**Validation environment:**
+- Vite: 8.4.4
+- Frontend framework: React and TypeScript
 
-- Developed the main application interface and page structure.
-- Created the QR scanning page and camera-scanning component.
-- Integrated browser camera access for QR scanning.
-- Implemented QR image upload functionality.
-- Added QR decoding functionality to extract encoded content.
-- Developed application components for displaying scan information and results.
-- Organised frontend API communication and application state management.
-- Added pages for scanning, previewing results, displaying verdicts and viewing scan history.
+**Build results:**
 
-The frontend was structured into reusable components, pages, API modules, hooks and application state management.
-
-### 4. QR Code Scanning and Decoding
-
-The QR scanning workflow was implemented to support two input methods:
-
-**Camera-based scanning**
-- Access the device camera through the browser.
-- Scan QR codes using the browser-based scanning interface.
-- Decode the QR content and extract the resulting data.
-
-**QR image upload**
-- Allow users to select and upload a QR code image.
-- Process the selected image for QR decoding.
-- Extract the encoded content for further analysis.
-
-The QR decoding process takes place in the browser. When the decoded content is a URL, the URL can be submitted to the backend for security analysis.
-
-### 5. Backend API Development
-
-The backend was developed using Python and FastAPI.
-
-The backend implementation was organised into separate application, API, database, service and security-engine modules.
-
-The initial API structure included:
-
-| API Module | Purpose |
+| Validation | Result |
 |---|---|
-| Health | Check backend service availability |
-| Analyse | Receive URLs and return security-analysis results |
-| History | Support scan-history operations |
-| Intelligence | Provide threat-intelligence-related functionality |
+| Modules transformed | 2,261 |
+| JavaScript bundle | 349.30 kB |
+| Gzipped JavaScript bundle | 110.90 kB |
+| CSS bundle | 20.38 kB |
+| Build duration | 353 ms |
+| Production build | Successful |
 
-Pydantic schemas were introduced to validate API request and response data.
+The production build completed without errors.
 
-The backend was structured to separate API handling from the security-analysis engine.
+### 4. Backend Environment and Automated Testing
 
-### 6. Frontend and Backend Integration
+The backend environment was validated using Python 3.12.
 
-The frontend and backend communication workflow was implemented using API client modules.
+**Environment details:**
 
-The integration process follows these steps:
+| Component | Version |
+|---|---|
+| Python | 3.12.16 |
+| FastAPI | 0.168.1 |
+| Pydantic | 2.14.4 |
+| Pytest | 9.2.0 |
 
-1. The user scans a QR code or uploads a QR image.
-2. The frontend decodes the QR content.
-3. The extracted URL is submitted to the backend API.
-4. The backend validates and processes the submitted URL.
-5. The security-analysis engine evaluates the URL.
-6. The backend returns the analysis result.
-7. The frontend displays the corresponding security verdict.
+The backend automated test suite was executed using Pytest.
 
-The application was designed to avoid automatically opening scanned links.
+**Test result: 52 passed in 0.90 seconds.**
 
-### 7. Initial Security and Privacy Considerations
+The test suite covers:
+- Health API
+- URL analysis API
+- Security-analysis engine
+- Scan history
+- Threat intelligence
+- Rate limiting
+- SSRF protection
+- TLS validation
 
-During implementation, the following security and privacy principles were considered:
+All 52 tests passed in the recorded validation run.
 
-- QR content is decoded in the browser before URL submission.
+### 5. URL Classification Evaluation
+
+The heuristic-based URL analysis engine was evaluated using the existing dataset containing 685 URL samples.
+
+The evaluation was performed without threat-intelligence feeds, TLS checks or network requests. It measures the standalone heuristic engine.
+
+**Evaluation results:**
+
+| Metric | Result |
+|---|---:|
+| Samples evaluated | 685 |
+| Invalid samples skipped | 0 |
+| Precision | 97.9% |
+| Recall | 60.1% |
+| False-positive rate | 1.1% |
+| F1 score | 74.5% |
+| Accuracy | 80.9% |
+
+**Confusion matrix:**
+
+| Actual category | Predicted flagged | Predicted low risk |
+|---|---:|---:|
+| Should flag | 191 | 127 |
+| Legitimate | 4 | 363 |
+
+**Category-level observations:**
+
+- Legitimate samples: 67/67 correctly classified.
+- Tranco legitimate samples: 296/300 correctly classified.
+- OpenPhish sample: 73/200 correctly classified.
+- Synthetic lookalike samples: 63/63 correctly classified.
+- Synthetic credential samples: 15/15 correctly classified.
+
+The results show high precision and a low false-positive rate, while the lower recall indicates that some phishing samples are not identified by standalone heuristics.
+
+This is an important area for further improvement through additional detection signals and threat-intelligence integration.
+
+**Engine-only analysis time:**
+
+| Measurement | Result |
+|---|---:|
+| Mean | 0.18 ms |
+| Median (p50) | 0.07 ms |
+| p95 | 0.29 ms |
+| Maximum | 43.23 ms |
+
+These measurements represent the local analysis engine and do not include network-based checks.
+
+### 6. QR Decoding Robustness Evaluation
+
+QR decoding was evaluated using zxing-cpp with 60 generated QR codes per condition.
+
+Eight image conditions were tested.
+
+| Test condition | Successful decoding | Success rate |
+|---|---:|---:|
+| Clean | 60/60 | 100% |
+| Rotated 15 degrees | 60/60 | 100% |
+| Rotated 45 degrees | 60/60 | 100% |
+| Blurred | 60/60 | 100% |
+| Small image (150 px) | 60/60 | 100% |
+| Low contrast | 60/60 | 100% |
+| Noisy | 60/60 | 100% |
+| Centre obstruction (~3%) | 60/60 | 100% |
+
+**Overall:** 480 successful decodes out of 480 test cases.
+
+These are generated-image decoding results. They do not replace testing across different physical cameras, mobile devices and real-world scanning environments.
+
+### 7. Application Security and Privacy Review
+
+The application workflow was reviewed with the following security principles:
+
+- QR content is decoded in the browser.
 - The backend receives the extracted URL rather than the original camera image.
 - Scanned links are not opened automatically.
 - URL validation is performed before analysis.
-- The application separates URL analysis from the user decision to open a link.
-- Frontend and backend responsibilities are separated to support maintainability.
+- The security verdict is displayed before the user decides whether to proceed.
+- The analysis engine remains separated from API handling.
 
-These measures form the initial security foundation for the application.
+These principles support safer QR link inspection and maintainability.
 
-### 8. Testing and Validation
+### 8. Challenges and Observations
 
-A backend automated test suite was organised using Pytest.
-
-The test modules cover the following areas:
-
-| Test Area | Validation Purpose |
+| Area | Observation |
 |---|---|
-| Health API | Backend availability |
-| Analysis API | URL analysis endpoint behaviour |
-| Security engine | URL analysis and classification logic |
-| History API | Scan-history functionality |
-| Threat intelligence | Intelligence-service behaviour |
-| Rate limiting | API request limiting |
-| SSRF protection | Protection against unsafe server-side requests |
-| TLS | TLS-related validation |
+| Frontend validation | Production build completed successfully. |
+| Backend validation | All 52 automated tests passed. |
+| URL classification | High precision, but recall requires improvement. |
+| Phishing detection | Some OpenPhish samples were missed by standalone heuristics. |
+| QR decoding | All generated test images decoded successfully under the tested conditions. |
+| Performance | Engine-only processing was measured separately from network operations. |
+| Evaluation limitations | Synthetic tests and heuristic-only metrics do not represent complete real-world protection. |
 
-Frontend production-build validation and backend automated tests are part of the project verification process.
+### 9. Week 2 Deliverables
 
-Final test results should be recorded after running the checks in the submitted repository environment.
+- Frontend production-build validation.
+- Backend Python environment verification.
+- Successful execution of 52 backend automated tests.
+- URL classification evaluation across 685 samples.
+- Updated URL evaluation metrics.
+- QR decoding robustness evaluation across eight image conditions.
+- Performance measurements for the security-analysis engine.
+- Identification of phishing detection limitations and future improvement areas.
+- Week 2 validation report.
 
-### 9. Challenges and Observations
-
-| Area | Observation / Action |
-|---|---|
-| Browser camera access | Integrated browser-based camera scanning. |
-| QR decoding | Added QR decoding for camera and uploaded-image inputs. |
-| Frontend organisation | Separated pages, components, API modules and state management. |
-| Backend organisation | Separated API routes, schemas, services and analysis engine. |
-| API integration | Established the frontend-to-backend URL analysis workflow. |
-| Security considerations | Designed the workflow to analyse URLs before users decide whether to open them. |
-| Testing | Organised backend test modules for API and security functionality. |
-
-### 10. Week 2 Deliverables
-
-- React and TypeScript frontend implementation.
-- Browser-based QR scanning interface.
-- Camera-based QR scanning component.
-- QR image upload functionality.
-- QR decoding and URL extraction workflow.
-- FastAPI backend application structure.
-- Initial API routes for health, analysis, history and intelligence.
-- Frontend and backend API integration.
-- Backend automated test modules.
-- Updated project source code and documentation.
-- Week 2 progress report.
-
-### 11. Plan for Week 3
+### 10. Plan for Week 3
 
 - Improve URL risk-analysis and phishing-detection logic.
+- Investigate missed phishing samples and improve detection recall.
 - Extend URL validation and security heuristics.
 - Integrate and improve threat-intelligence checks.
 - Strengthen backend security and request validation.
 - Improve scan-history handling.
 - Expand automated testing.
-- Evaluate the application using safe and suspicious URL samples.
-- Continue improving the user interface and scan-result presentation.
+- Continue evaluating the application using legitimate and suspicious URL samples.
+- Improve the user interface and scan-result presentation.
 
-### 12. Conclusion
+### 11. Conclusion
 
-Week 2 focused on moving QR Secure from initial environment preparation into application development. The frontend QR scanning and image upload workflows, QR decoding functionality, FastAPI backend structure and frontend–backend integration were implemented.
+Week 2 focused on application verification and evaluation. The frontend production build completed successfully, and all 52 backend automated tests passed.
 
-The project now has the main application components required to support the next phase of security-analysis improvements, testing and validation.
+The heuristic-based evaluation covered 685 URL samples and achieved 97.9% precision, 60.1% recall and a 1.1% false-positive rate. QR decoding evaluation achieved 100% success across the 480 generated test cases.
 
-**Weekly Status:** Frontend and Backend Implementation with Initial Integration – Development Completed / Validation Ongoing.
+The evaluation also identified opportunities to improve phishing detection recall, particularly for samples not recognised by standalone heuristics.
+
+The results provide a documented validation baseline for the next phase of QR Secure development.
+
+**Weekly Status:** Application Integration, Functional Testing and Performance Evaluation – Validation Completed / Further Detection Improvements Planned.
